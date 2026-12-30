@@ -30,6 +30,9 @@ const topics = [
   {id:"conduite", name:"Conduite", icon:"🚗", color:"#e9eff1"},
   {id:"partage", name:"Partage de la route", icon:"🚲", color:"#f8eedf"},
   {id:"securite", name:"Sécurité", icon:"🛟", color:"#f9e9e1"},
+  {id:"secours", name:"Premiers secours", icon:"🚑", color:"#f9e9e1"},
+  {id:"documents", name:"Documents et assurance", icon:"📋", color:"#e9eff1"},
+  {id:"passagers", name:"Passagers et enfants", icon:"👨‍👩‍👧", color:"#f8eedf"},
   {id:"aac", name:"Conduite accompagnée", icon:"🧭", color:"#e9f1dd"},
   {id:"vehicule", name:"Entretien du véhicule", icon:"🔧", color:"#e7f2eb"},
   {id:"environnement", name:"Éco-conduite", icon:"🌿", color:"#e9f1dd"}
@@ -121,6 +124,9 @@ const sources={
  parking:["Sécurité routière · arrêt et stationnement","https://www.securite-routiere.gouv.fr/reglementation-liee-la-route/arret-et-stationnement"],
  medicines:["Sécurité routière · médicaments et conduite","https://www.securite-routiere.gouv.fr/dangers-de-la-route/sante-et-conduite/les-medicaments-et-la-conduite"],
  documents:["Service Public · documents lors d'un contrôle","https://www.service-public.gouv.fr/particuliers/vosdroits/F2794"],
+ control:["Service Public · contrôle technique d'une voiture","https://www.service-public.gouv.fr/particuliers/vosdroits/F2878"],
+ insurance:["Service Public · assurance et carte verte","https://www.service-public.gouv.fr/particuliers/actualites/A17230"],
+ checklist:["Sécurité routière · points de contrôle de la voiture (PDF)","https://www.securite-routiere.gouv.fr/sites/default/files/2021-05/checklist-voiture-2021_hd.pdf"],
  night:["Sécurité routière · conduite de nuit","https://www.securite-routiere.gouv.fr/chaque-situation-sa-conduite/conduire-la-nuit"],
  rain:["Sécurité routière · conduite sous la pluie","https://www.securite-routiere.gouv.fr/chaque-situation-sa-conduite/conduire-selon-la-meteo/conduire-par-temps-de-pluie"],
  winter:["Sécurité routière · conduite en hiver","https://www.securite-routiere.gouv.fr/chaque-situation-sa-conduite/conduire-selon-la-meteo/conduire-en-hiver"],
@@ -507,6 +513,49 @@ for(const [topic,text,answers,explanation,source,scene] of additionalQuestions){
  questions.push({id,topic,text,options:answers.split("|"),correct:0,explanation,scene});
  sourceByQuestion.push([source]);
 }
+// Classement des questions existantes sans modifier leurs identifiants de progression.
+for(const q of questions){
+ const refs=sourceByQuestion[q.id];
+ if(refs.some(ref=>ref==="accident"||ref==="emergency"))q.topic="secours";
+ else if(refs.includes("documents"))q.topic="documents";
+ else if(refs.some(ref=>ref==="belt"||ref==="child"))q.topic="passagers";
+}
+// Nouvelles situations rédigées pour le site à partir des informations officielles.
+const enrichedQuestions=[
+ ["secours","En France, quel numéro permet de joindre les pompiers pour un accident de la route ?","Le 18|Le 36 15|Le 39 39","Le 18 permet de joindre les sapeurs-pompiers ; le 112 est également utilisable pour une urgence.","emergency",50],
+ ["secours","Une personne sourde ou malentendante doit signaler une urgence. Quel service est accessible par SMS ?","Le 114|Le 36 46|Le 39 49","Le 114 est accessible notamment par SMS aux personnes qui ont des difficultés à entendre ou à parler.","emergency",50],
+ ["secours","Un blessé attend les secours et risque d'avoir froid. Sans le déplacer inutilement, je peux…","Le couvrir et lui parler calmement|Le faire marcher pour le réchauffer|Lui donner un repas","Si cela ne présente pas de danger, couvre la personne, rassure-la et suis les indications des secours.","accident",51],
+ ["secours","Une personne brûlée porte des vêtements. En attendant les secours, je dois…","Éviter de retirer ses vêtements et suivre les consignes des secours|Arracher immédiatement les vêtements collés à la peau|Lui donner à manger","N'essaie pas d'enlever les vêtements d'une personne brûlée ; appelle les secours et suis leurs instructions.","accident",51],
+ ["secours","Je suis seul auprès de plusieurs personnes après un accident. Puis-je demander de l'aide aux témoins ?","Oui, si cela ne les expose pas au danger|Non, les témoins ne doivent jamais aider|Oui, mais seulement après avoir quitté les lieux","Des témoins peuvent aider à alerter ou à sécuriser les lieux, sans s'exposer.","accident",51],
+ ["secours","Une victime saigne abondamment et l'endroit est sécurisé. Que puis-je faire ?","Comprimer la plaie et suivre les instructions des secours|Attendre sans alerter|Donner à boire à la victime","Alerte les secours. La Sécurité routière recommande de comprimer une plaie en cas d'hémorragie importante ; suis les instructions données.","accident",51],
+ ["secours","Après avoir appelé le 112 pour un accident, l'opérateur me pose des questions. Je…","Réponds et reste en ligne selon ses instructions|Raccroche avant d'indiquer le lieu|M'éloigne sans répondre","Décris la situation et le lieu aussi précisément que possible, puis suis les consignes données par le service d'urgence.","emergency",50],
+ ["documents","Je conduis une voiture prêtée par un proche. Lors d'un contrôle, la carte grise…","Doit pouvoir être présentée même si la voiture ne m'appartient pas|N'est jamais demandée pour une voiture prêtée|Peut être remplacée par une photo de la plaque","Le certificat d'immatriculation du véhicule doit pouvoir être présenté, même lorsque le conducteur n'en est pas propriétaire.","documents",52],
+ ["documents","La carte grise définitive de ma voiture est en cours de fabrication. Quel document peut être présenté lors d'un contrôle ?","Le certificat provisoire d'immatriculation en cours de validité|Une simple liste de courses|Une facture de carburant","Lorsqu'une demande d'immatriculation est en cours, le certificat provisoire peut être présenté dans les conditions applicables.","documents",52],
+ ["documents","Je viens de réussir l'épreuve pratique du permis. Avant de recevoir le titre, quel document peut justifier mon droit à conduire en France ?","Le certificat d'examen du permis avec mention favorable|Le ticket de stationnement|Le bon de commande de la voiture","Service Public indique que le certificat d'examen portant la mention favorable peut être présenté ; vérifie les conditions et sa durée de validité.","documents",52],
+ ["documents","Pour une voiture particulière, quand effectuer normalement le premier contrôle technique périodique ?","Dans les six mois précédant le quatrième anniversaire de sa première mise en circulation|Avant son premier anniversaire|Exactement dix ans après son achat","Le premier contrôle technique d'une voiture particulière est à réaliser dans les six mois précédant les quatre ans de sa première mise en circulation.","control",53],
+ ["documents","Après un contrôle technique favorable, à quelle fréquence une voiture particulière doit-elle normalement repasser le contrôle périodique ?","Tous les deux ans|Tous les dix ans|Uniquement lors d'une vente","Pour une voiture particulière, un résultat favorable du contrôle périodique est normalement valable deux ans.","control",53],
+ ["documents","Je viens d'assurer une voiture immatriculée en France et l'inscription au fichier n'est pas encore visible. Quel document l'assureur remet-il notamment ?","Un mémo véhicule assuré|Un permis de conduire temporaire|Un certificat de contrôle technique","Le mémo véhicule assuré contient des informations sur le contrat et peut être utile pendant le délai de mise à jour du fichier.","insurance",52],
+ ["documents","Avant de commencer la phase de conduite accompagnée, quel accord écrit faut-il obtenir pour le véhicule utilisé ?","L'accord préalable de l'assureur sur l'extension de garantie nécessaire|Une autorisation du magasin de pneus|Un nouveau contrôle technique après chaque trajet","Pour l'AAC, un accord préalable écrit de l'assureur concernant l'extension de garantie nécessaire est demandé avant la phase accompagnée.","aac",52],
+ ["vehicule","Avant un long trajet, un feu est couvert de saleté. Quelle vérification est utile ?","Nettoyer le feu et vérifier son fonctionnement|Le masquer complètement|Vérifier uniquement la couleur de la carrosserie","Des feux propres et en état de fonctionnement contribuent à voir et à être vu.","maintenance",54],
+ ["vehicule","Les balais d'essuie-glace laissent des traces qui gênent la visibilité. Je…","Les contrôle et les remplace si nécessaire|Attends une forte pluie pour les essayer|Retire le lave-glace","Des balais en bon état contribuent à maintenir une visibilité correcte ; fais-les vérifier ou remplacer si nécessaire.","maintenance",55],
+ ["vehicule","Avant un long trajet, quel liquide sert à nettoyer le pare-brise avec les lave-glaces ?","Le liquide lave-glace|Le liquide de frein|L'huile moteur","Vérifie le niveau de liquide lave-glace et complète-le avec un produit adapté si nécessaire.","maintenance",55],
+ ["vehicule","La voiture possède une roue de secours. Lors du contrôle des pneumatiques, faut-il penser à elle ?","Oui, son état et sa pression sont aussi à vérifier|Non, elle n'a jamais besoin de contrôle|Non, sauf si elle est montée sur la voiture","Si le véhicule possède une roue de secours, vérifie aussi son état et sa pression.","maintenance",56],
+ ["vehicule","En inspectant un pneu, je remarque une déformation sur son flanc. Je…","Fais contrôler le pneu par un professionnel avant de poursuivre|Ignore la déformation|La masque avec une étiquette","Une déformation ou une déchirure d'un pneu doit faire l'objet d'un contrôle ; un pneu endommagé peut être dangereux.","checklist",56],
+ ["vehicule","En plus des pneus et des feux, quels éléments doivent être entretenus ?","Les freins et la direction|Uniquement les tapis de sol|Seulement la peinture","La Sécurité routière recommande notamment de vérifier les freins et les éléments de direction.","maintenance",56],
+ ["vehicule","Quel contrôle sous le capot est recommandé régulièrement et avant un grand trajet ?","Le niveau d'huile moteur|Le nombre de stations-service sur l'itinéraire|La position des pare-soleil","Le niveau d'huile moteur fait partie des vérifications d'entretien régulières. Suis les indications du constructeur.","maintenance",55],
+ ["passagers","Deux enfants veulent partager une place à l'arrière. Comment doivent-ils voyager ?","Chacun sur une place avec une retenue adaptée|Sur les genoux l'un de l'autre avec une seule ceinture|En alternant leur place pendant le trajet","Chaque siège est prévu pour une seule personne ; chacun doit être correctement retenu selon sa situation.","child",57],
+ ["passagers","Un rehausseur avec guide-ceinture aide notamment à placer la ceinture…","Sur l'épaule et les hanches, loin du cou et de l'abdomen|Sous le bras et sur le ventre|Derrière le dossier du siège","Un rehausseur adapté aide à positionner correctement la ceinture sur l'enfant ; suis les instructions du fabricant.","child",58],
+ ["passagers","Je fixe un siège enfant avec un système ISOFIX. Où trouver les indications de montage adaptées ?","Dans les instructions du fabricant et les indications du véhicule|En choisissant des points de fixation au hasard|Sur la seule plaque d'immatriculation","Respecte les instructions du siège et du véhicule pour choisir et utiliser les fixations prévues.","child",58],
+ ["passagers","Un enfant de moins de 10 ans voyage en voiture. Où doit-il généralement être installé ?","À l'arrière dans un dispositif adapté, sauf exceptions prévues|Obligatoirement sur les genoux d'un adulte à l'avant|Debout entre les sièges","La règle générale prévoit une installation à l'arrière avec une retenue adaptée ; certaines exceptions sont prévues.","child",58],
+ ["passagers","Un passager mineur détache sa ceinture pendant le trajet. Je…","M'arrête dès que possible en sécurité pour qu'il se rattache|Continue jusqu'à destination sans intervenir|Lui demande de se mettre debout","Le conducteur doit s'assurer que les passagers mineurs sont correctement attachés ; arrête-toi dans un endroit sûr pour remédier au problème.","child",57],
+ ["passagers","La ceinture d'un enfant passe sur son cou malgré le siège utilisé. Quelle est la bonne réaction avant le départ ?","Vérifier que le dispositif et le passage de la ceinture conviennent à sa morphologie|Mettre la ceinture derrière son dos|Le laisser sans retenue","La retenue doit être adaptée à la morphologie de l'enfant et installée selon les indications du fabricant.","child",58],
+ ["passagers","Je transporte un bébé dans une coque auto. Quelle orientation est prévue pour ce type de siège ?","Dos à la route, conformément aux instructions du fabricant|Face à la route dans tous les cas|De côté sans fixation","La coque est prévue pour une installation dos à la route. À l'avant, l'airbag frontal doit être désactivé ; l'arrière est à privilégier.","child",58]
+];
+for(const [topic,text,answers,explanation,source,scene] of enrichedQuestions){
+ const id=questions.length;
+ questions.push({id,topic,text,options:answers.split("|"),correct:0,explanation,scene});
+ sourceByQuestion.push([source]);
+}
 sourceByQuestion[36].push("gear");
 const storageKey="en-route-progression-v1";
 let state={history:[],mistakes:[]}, storageWarning="", session=null;
@@ -595,7 +644,16 @@ function sceneIllustration(q){
   ["Voiture en panne sur autoroute et personne derrière la glissière",`${car(130,186,"#f0a179")}${person(565,155)}<path d="M400 180h270" stroke="#9eaaa2" stroke-width="12"/>`],
   ["Conducteur et écouteurs portés à l’oreille",`${car(130)}<g transform="translate(485 110)" stroke="#173f32" stroke-width="5" fill="none" stroke-linecap="round"><circle r="30" fill="#f2bc93"/><path d="M-31-5q0-42 31-42t31 42M-31-8v22m62-22v22"/><rect x="-37" y="-7" width="12" height="25" rx="6" fill="#7ab3c1"/><rect x="25" y="-7" width="12" height="25" rx="6" fill="#7ab3c1"/></g>`],
   ["Voiture dépassant un cycliste hors agglomération",`${tree(70)}${car(220)}${bike(525)}${bubble(440,100,"?")}`],
-  ["Voiture, temps de réaction et freinage",`${car(100)}${bubble(355,105,"?")}${arrow(440,115)}`]
+  ["Voiture, temps de réaction et freinage",`${car(100)}${bubble(355,105,"?")}${arrow(440,115)}`],
+  ["Téléphone pour contacter les services d'urgence",`${phone(305,"SOS")}${bubble(470,125,"?")}`],
+  ["Personne allongée et témoin appelant les secours",`<g transform="translate(260 155)" stroke="#173f32" stroke-width="5" stroke-linecap="round"><circle cx="0" cy="0" r="13" fill="#f2bc93"/><path d="M15 0h80l40 23m-40-23l38-18" fill="none"/><path d="M28-10h48v22H28z" fill="#7ab3c1" stroke-width="3"/></g>${person(180,170)}${phone(500,"SOS")}`],
+  ["Documents du conducteur et du véhicule",`<g transform="translate(220 52)" stroke="#638577" stroke-width="3"><rect width="125" height="148" rx="8" fill="#fffdf3"/><rect x="28" y="24" width="70" height="12" rx="4" fill="#d3e8cd"/><path d="M25 57h75M25 76h75M25 95h55M25 114h65" stroke="#90aaa0"/><rect x="150" y="24" width="132" height="100" rx="8" fill="#f7e4c9"/><circle cx="182" cy="60" r="14" fill="#eeb79b"/><path d="M205 50h58m-58 18h58m-92 32h92" stroke="#90aaa0"/></g>`],
+  ["Voiture et document de contrôle technique",`${car(115)}<g transform="translate(470 50)" stroke="#638577" stroke-width="3"><rect width="135" height="150" rx="8" fill="#fffdf3"/><path d="M25 39h85M25 67h85M25 95h85" stroke="#90aaa0"/><circle cx="67" cy="125" r="15" fill="#d8f278"/></g>`],
+  ["Voiture et éclairage avant",`${car(180)}<path d="M305 194l55-18m-55 27h65m-65 9l55 18" stroke="#f8d77f" stroke-width="6" stroke-linecap="round"/><circle cx="510" cy="105" r="34" fill="#fffdf3" stroke="#769587" stroke-width="3"/><path d="M494 105h32m-32-12h25m-25 24h25" stroke="#e6b753" stroke-width="5"/>`],
+  ["Entretien sous le capot et visibilité du pare-brise",`<g transform="translate(120 80)" stroke="#638577" stroke-width="4" stroke-linejoin="round"><path d="M0 95l25-70h180l25 70z" fill="#d5efed"/><path d="M20 88l75-40m20 40l75-40" fill="none"/><path d="M275 105V32h70v73z" fill="#f7e4c9"/><path d="M285 32V15h50v17" fill="#f7e4c9"/><path d="M310 55c-12 16-15 21-15 26a15 15 0 0030 0c0-5-3-10-15-26z" fill="#7ab3c1"/></g>`],
+  ["Pneumatique et vérification de son état",`<g transform="translate(300 125)" stroke="#173f32" stroke-width="5"><circle r="71" fill="#536e64"/><circle r="42" fill="#d5efed"/><circle r="13" fill="#8ca99a"/><path d="M-50-50l15 15m70-15L20-35M-50 50l15-15m70 15L20 35" stroke="#d5efed"/></g>${bubble(490,100,"?")}`],
+  ["Deux passagers assis et attachés",`<g transform="translate(210 68)" stroke="#173f32" stroke-width="4" stroke-linejoin="round"><rect x="-32" y="-10" width="112" height="140" rx="20" fill="#f7e4c9"/><rect x="158" y="-10" width="112" height="140" rx="20" fill="#f7e4c9"/><circle cx="24" cy="30" r="17" fill="#f2bc93"/><circle cx="214" cy="30" r="17" fill="#f2bc93"/><path d="M3 52h42v58H3zm190 0h42v58h-42z" fill="#7ab3c1"/><path d="M-7 48l60 70m130-70l60 70" stroke-width="7"/></g>`],
+  ["Siège enfant et ceinture de retenue",`<g transform="translate(290 48)" stroke="#173f32" stroke-width="4" stroke-linejoin="round"><path d="M10 135V28q0-24 25-24h70q25 0 25 24v107z" fill="#f7e4c9"/><path d="M25 130V39q0-17 18-17h54q18 0 18 17v91z" fill="#7ab3c1"/><circle cx="70" cy="52" r="16" fill="#f2bc93"/><path d="M50 72h40v48H50z" fill="#eebc98"/><path d="M42 70l28 37 28-37M70 107v16" fill="none" stroke-width="7"/></g>`]
  ];
  if(sourceByQuestion[q.id]?.includes("crossing")){
   const lit=/rouge|clignot/i.test(q.text),open=/encore ouvertes|barrière est levée/i.test(q.text);
