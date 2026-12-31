@@ -14,16 +14,67 @@ main{padding-top:38px;padding-bottom:48px}.eyebrow{text-transform:uppercase;lett
 @media(max-width:400px){.hero-art{display:none}.scene svg{width:85px}.quiz-actions .button{padding:12px}.progress-card{gap:15px}}
 .topic-grid{grid-template-columns:repeat(3,1fr)}.source-link{display:inline-block;margin-top:10px;color:#376a43;font-size:12px;font-weight:700}.scene{display:block;padding:18px 24px 20px;min-height:0}.scene-label{font-size:15px}.scene small{margin-top:3px}.scene .scene-art{display:block;width:100%;height:auto;max-height:300px;margin-top:12px;border-radius:12px;background:#dceee9}.scene-art text{font-family:system-ui,sans-serif}
 @media(max-width:700px){.topic-grid{grid-template-columns:repeat(2,1fr)}.scene{padding:16px}.scene .scene-art{width:100%;height:auto;max-height:none}.scene-label{font-size:14px}}
+:root{--surface:#fff;--surface-muted:#edf1e9;--surface-selected:#f2f8e9}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#edf3ee;--muted:#aab8af;--green:#153f32;--lime:#d8f278;--cream:#111a15;--white:#1d2922;--line:#35443b;--shadow:0 12px 40px #0005;--surface:#1d2922;--surface-muted:#2a382f;--surface-selected:#30432c}
+.top-actions{display:flex;align-items:center;gap:14px}
+.theme-toggle{border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink);padding:8px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+.theme-toggle:hover{border-color:#a6c589}
+.theme-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .topic,
+:root[data-theme="dark"] .quiz-card,
+:root[data-theme="dark"] .answer,
+:root[data-theme="dark"] .review-item{background:var(--surface)}
+:root[data-theme="dark"] .button.secondary,
+:root[data-theme="dark"] .bar,
+:root[data-theme="dark"] .answer-letter{background:var(--surface-muted)}
+:root[data-theme="dark"] .button.secondary:hover{background:#37473d}
+:root[data-theme="dark"] .answer.selected{background:var(--surface-selected)}
+:root[data-theme="dark"] .icon{background:#33412a}
+:root[data-theme="dark"] .icon.orange{background:#463529}
+:root[data-theme="dark"] .icon.blue{background:#2b3d42}
+:root[data-theme="dark"] .eyebrow,
+:root[data-theme="dark"] .text-button,
+:root[data-theme="dark"] .footer a,
+:root[data-theme="dark"] .quiz-label,
+:root[data-theme="dark"] .source-link{color:#b4d68a}
+:root[data-theme="dark"] .text-button:disabled{color:#84958b}
+:root[data-theme="dark"] .review-item p{color:var(--muted)}
+:root[data-theme="dark"] .badge{background:#34452f;color:#c2e5ad}
+:root[data-theme="dark"] .badge.wrong{background:#4a312a;color:#ffc2a3}
+:root[data-theme="dark"] .notice{background:#463326;color:#ffd0a5}
+@media(max-width:700px){.top-actions{gap:8px}.theme-toggle{padding:8px 10px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><button class="brand" id="homeBrand" aria-label="En route, accueil"><span class="brand-icon">↗</span> en route<span style="color:#83ac57">.</span></button><div class="top-note"><span></span>TON COMPAGNON DE RÉVISION</div></header>
+  <header class="top"><button class="brand" id="homeBrand" aria-label="En route, accueil"><span class="brand-icon">↗</span> en route<span style="color:#83ac57">.</span></button><div class="top-actions"><div class="top-note"><span></span>TON COMPAGNON DE RÉVISION</div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Activer le thème sombre" aria-pressed="false">☾ Sombre</button><span class="theme-status" id="themeStatus" role="status" aria-live="polite"></span></div></header>
   <main id="app"></main>
   <footer class="footer"><div><strong>En route !</strong> · Un petit pas de plus vers le permis.<br>Entraînement indépendant, non officiel. Ne remplace pas l'auto-école.</div><div>Sources officielles consultées en décembre 2026 ; les règles peuvent évoluer.<br>Progression enregistrée sur cet appareil.</div></footer>
 </div>
 <script>
 "use strict";
+const themeStorageKey="en-route-theme-v1";
+let currentTheme="light",themeStorageWarning="";
+try {
+  const savedTheme=localStorage.getItem(themeStorageKey);
+  if(savedTheme==="light"||savedTheme==="dark")currentTheme=savedTheme;
+} catch(e) { themeStorageWarning="Le choix du thème ne peut pas être lu ni mémorisé dans ce navigateur."; }
+function applyTheme(theme,persist=false){
+  currentTheme=theme;
+  document.documentElement.dataset.theme=theme;
+  const dark=theme==="dark";
+  const button=document.getElementById("themeToggle");
+  button.textContent=dark?"☀ Clair":"☾ Sombre";
+  button.setAttribute("aria-label",`Activer le thème ${dark?"clair":"sombre"}`);
+  button.setAttribute("aria-pressed",String(dark));
+  document.querySelector('meta[name="theme-color"]').setAttribute("content",dark?"#111a15":"#f7f8f2");
+  if(persist){
+    try { localStorage.setItem(themeStorageKey,theme);themeStorageWarning=""; }
+    catch(e) { themeStorageWarning="Le thème a changé, mais ce navigateur ne peut pas mémoriser ton choix."; }
+  }
+  document.getElementById("themeStatus").textContent=themeStorageWarning;
+}
 const topics = [
   {id:"signalisation", name:"Signalisation", icon:"🚦", color:"#e9f1dd"},
   {id:"priorites", name:"Priorités", icon:"↗️", color:"#e7f2eb"},
@@ -715,6 +766,8 @@ app.addEventListener("click",event=>{
  }
 });
 document.getElementById("homeBrand").addEventListener("click",()=>{if(session&&!session.finished&&!confirm("Quitter cette série ? Les réponses de cette série ne seront pas enregistrées."))return;home();window.scrollTo(0,0);});
+document.getElementById("themeToggle").addEventListener("click",()=>applyTheme(currentTheme==="dark"?"light":"dark",true));
+applyTheme(currentTheme);
 home();
 </script>
 </body>
